@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단순 가계부</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // .env 파일을 로드하는 함수
+        async function loadEnv() {
+            try {
+                const response = await fetch('env');
+                const text = await response.text();
+                const env = {};
+                text.split('\n').forEach(line => {
+                    // 주석과 빈 줄 제거
+                    const cleanLine = line.trim();
+                    if (cleanLine && !cleanLine.startsWith('#')) {
+                        const [key, value] = cleanLine.split('=');
+                        if (key && value) {
+                            env[key.trim()] = value.trim();
+                        }
+                    }
+                });
+                window.env = env;
+                console.log('환경 변수 로드 완료:', env);
+            } catch (error) {
+                console.log('환경 변수 파일을 찾을 수 없습니다. 기본값을 사용합니다.');
+            }
+        }
+        
+        // 페이지 로드 시 환경 변수 로드
+        loadEnv();
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 단순 가계부</h1>
+            <nav>
+                <button class="nav-btn active" data-view="input">입력</button>
+                <button class="nav-btn" data-view="summary">요약</button>
+                <button class="nav-btn" data-view="analytics">분석</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- 입력 화면 -->
+            <div id="input-view" class="view active">
+                <div class="input-card">
+                    <h2>거래 내역 입력</h2>
+                    <form id="transaction-form">
+                        <div class="form-group">
+                            <label for="date">날짜</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="item">항목</label>
+                            <input type="text" id="item" placeholder="예: 식비, 교통비, 월급" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amount">금액</label>
+                            <input type="number" id="amount" placeholder="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>구분</label>
+                            <div class="toggle-group">
+                                <button type="button" class="toggle-btn active" data-type="지출">지출</button>
+                                <button type="button" class="toggle-btn" data-type="수입">수입</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tags">태그 (최대 5개)</label>
+                            <div class="tag-input-container">
+                                <input type="text" id="tag-input" placeholder="#식사, #교통, #여행">
+                                <button type="button" id="add-tag">추가</button>
+                            </div>
+                            <div id="selected-tags" class="selected-tags"></div>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">저장</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 월간 요약 화면 -->
+            <div id="summary-view" class="view">
+                <div class="summary-card">
+                    <h2>이번 달 요약</h2>
+                    <div class="summary-stats">
+                        <div class="stat-item expense">
+                            <span class="stat-label">지출</span>
+                            <span class="stat-amount" id="total-expense">0원</span>
+                        </div>
+                        <div class="stat-item income">
+                            <span class="stat-label">수입</span>
+                            <span class="stat-amount" id="total-income">0원</span>
+                        </div>
+                        <div class="stat-item balance">
+                            <span class="stat-label">잔액</span>
+                            <span class="stat-amount" id="balance">0원</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 분석 화면 -->
+            <div id="analytics-view" class="view">
+                <div class="analytics-card">
+                    <h2>분석</h2>
+                    <div class="analytics-tabs">
+                        <button class="tab-btn active" data-tab="items">항목별</button>
+                        <button class="tab-btn" data-tab="tags">태그별</button>
+                    </div>
+                    
+                    <div id="items-tab" class="tab-content active">
+                        <h3>항목별 지출</h3>
+                        <div id="items-list" class="analytics-list"></div>
+                    </div>
+                    
+                    <div id="tags-tab" class="tab-content">
+                        <h3>태그별 지출</h3>
+                        <div id="tags-list" class="analytics-list"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
